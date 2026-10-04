@@ -1,0 +1,202 @@
+{
+  "name": "vm-idle-shutdown",
+  "displayName": "VM Shutdown Timer",
+  "description": "Countdown reminders on macOS and Windows, and fixed or guarded VM shutdown on Linux.",
+  "version": "0.4.0",
+  "publisher": "portfolio-mix-tools",
+  "license": "UNLICENSED",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/michaelterk/vscode_extensions.git",
+    "directory": "tools/vscode/vm-idle-shutdown"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "vm",
+    "idle",
+    "shutdown",
+    "codex",
+    "remote"
+  ],
+  "extensionDependencies": [
+    "portfolio-mix-tools.vm-shutdown-client"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "The extension can execute a configured VM power-off command."
+    }
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "vmIdleShutdown.showStatus",
+        "title": "Show Shutdown Timer Status",
+        "category": "VM Idle Shutdown"
+      },
+      {
+        "command": "vmIdleShutdown.runSafetyCheck",
+        "title": "Run Safety Check (No Shutdown)",
+        "category": "VM Idle Shutdown"
+      },
+      {
+        "command": "vmIdleShutdown.setupCodexGuard",
+        "title": "Set Up Codex Activity Guard",
+        "category": "VM Idle Shutdown"
+      },
+      {
+        "command": "vmIdleShutdown.restoreCodexConfiguration",
+        "title": "Remove Codex Activity Guard",
+        "category": "VM Idle Shutdown"
+      },
+      {
+        "command": "vmIdleShutdown.enable",
+        "title": "Enable Automatic Shutdown",
+        "category": "VM Idle Shutdown"
+      },
+      {
+        "command": "vmIdleShutdown.disable",
+        "title": "Disable Automatic Shutdown",
+        "category": "VM Idle Shutdown"
+      },
+      {
+        "command": "vmIdleShutdown.startReminder",
+        "title": "Start Reminder Timer",
+        "category": "Timer"
+      },
+      {
+        "command": "vmIdleShutdown.stopReminder",
+        "title": "Stop Reminder Timer",
+        "category": "Timer"
+      },
+      {
+        "command": "vmIdleShutdown.showReminderStatus",
+        "title": "Show Reminder Timer",
+        "category": "Timer"
+      }
+    ],
+    "configuration": {
+      "title": "VM Idle Shutdown",
+      "properties": {
+        "vmIdleShutdown.enabled": {
+          "type": "boolean",
+          "default": false,
+          "scope": "machine",
+          "description": "Linux only. Enable the fixed VM shutdown countdown. Disabling does not reset its saved deadline."
+        },
+        "vmIdleShutdown.countdownMinutes": {
+          "type": "number",
+          "default": 60,
+          "minimum": 60,
+          "maximum": 120,
+          "multipleOf": 1,
+          "scope": "machine",
+          "description": "Length of a new countdown, from 60 to 120 minutes. A changed value takes effect only when a countdown is first created or reset to the configured duration."
+        },
+        "vmIdleShutdown.shutdownMode": {
+          "type": "string",
+          "enum": [
+            "immediate",
+            "graceful"
+          ],
+          "enumDescriptions": [
+            "Run the shutdown command as soon as the fixed countdown reaches zero.",
+            "After the fixed countdown reaches zero, wait for VS Code, integrated terminals, tasks, debug sessions, and Codex to become idle; then count down 30 seconds and shut down."
+          ],
+          "default": "immediate",
+          "scope": "machine",
+          "description": "Linux only. Behavior when the fixed countdown reaches zero."
+        },
+        "vmIdleShutdown.checkIntervalSeconds": {
+          "type": "number",
+          "default": 10,
+          "minimum": 5,
+          "maximum": 300,
+          "scope": "machine",
+          "description": "Linux only. How often to re-evaluate user, terminal, Codex, relay, and process activity."
+        },
+        "vmIdleShutdown.shutdownCommand": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "default": [
+            "/usr/bin/sudo",
+            "-n",
+            "/usr/sbin/shutdown",
+            "-h",
+            "now"
+          ],
+          "scope": "machine",
+          "description": "Linux only. Power-off executable followed by its arguments. It is executed directly, without a shell. The default requires passwordless sudo for shutdown."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "accessibility.signals.terminalBell": {
+        "sound": "on",
+        "announcement": "off"
+      }
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "vmIdleShutdown.showStatus",
+          "when": "!vmIdleShutdown.reminderOnly"
+        },
+        {
+          "command": "vmIdleShutdown.runSafetyCheck",
+          "when": "!vmIdleShutdown.reminderOnly"
+        },
+        {
+          "command": "vmIdleShutdown.setupCodexGuard",
+          "when": "!vmIdleShutdown.reminderOnly"
+        },
+        {
+          "command": "vmIdleShutdown.restoreCodexConfiguration",
+          "when": "!vmIdleShutdown.reminderOnly"
+        },
+        {
+          "command": "vmIdleShutdown.enable",
+          "when": "!vmIdleShutdown.reminderOnly"
+        },
+        {
+          "command": "vmIdleShutdown.disable",
+          "when": "!vmIdleShutdown.reminderOnly"
+        },
+        {
+          "command": "vmIdleShutdown.startReminder",
+          "when": "vmIdleShutdown.reminderOnly"
+        },
+        {
+          "command": "vmIdleShutdown.stopReminder",
+          "when": "vmIdleShutdown.reminderOnly"
+        },
+        {
+          "command": "vmIdleShutdown.showReminderStatus",
+          "when": "vmIdleShutdown.reminderOnly"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "check": "node ../../../scripts/check-extension.mjs",
+    "check:syntax": "node ../../../scripts/check-extension.mjs --syntax",
+    "test": "node ../../../scripts/check-extension.mjs --test"
+  }
+}

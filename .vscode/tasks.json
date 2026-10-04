@@ -1,0 +1,56 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Extensions: Package all",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/package.mjs"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Extensions: Install selected",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/install.mjs",
+        "${input:extension}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Extensions: Check",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "scripts/check.mjs"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "extension",
+      "type": "pickString",
+      "description": "Choose one extension; read README for the required local or remote host.",
+      "options": [
+        "codex-usage-status",
+        "codex-chat-pins",
+        "codex-host-cleanup",
+        "vm-shutdown-client",
+        "vm-idle-shutdown"
+      ]
+    }
+  ]
+}

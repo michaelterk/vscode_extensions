@@ -1,0 +1,154 @@
+{
+  "name": "codex-chat-pins",
+  "displayName": "Codex Chat Pins",
+  "description": "Keeps pinned Codex chats visible in VS Code for later follow-up.",
+  "version": "0.1.5",
+  "publisher": "portfolio-mix-tools",
+  "license": "UNLICENSED",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/michaelterk/vscode_extensions.git",
+    "directory": "tools/vscode/codex-chat-pins"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "codex",
+    "openai",
+    "chat",
+    "pin",
+    "follow up"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "activationEvents": [
+    "onCommand:codexChatPins.pinRecent",
+    "onCommand:codexChatPins.unpinChat",
+    "onView:codexChatPins.pinnedChatsSecondary",
+    "onView:codexChatPins.pinnedChatsActivity"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codexChatPins.pinRecent",
+        "title": "Pin Recent Chat",
+        "category": "Codex",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "codexChatPins.unpinChat",
+        "title": "Unpin Chat",
+        "category": "Codex",
+        "icon": "$(pinned-dirty)"
+      },
+      {
+        "command": "codexChatPins.refreshPinned",
+        "title": "Refresh Pinned Chats",
+        "category": "Codex",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "codexChatPins.openPinned",
+        "title": "Open Pinned Chat",
+        "category": "Codex"
+      },
+      {
+        "command": "codexChatPins.unpinPinned",
+        "title": "Unpin Chat",
+        "category": "Codex",
+        "icon": "$(pinned-dirty)"
+      }
+    ],
+    "views": {
+      "codexSecondaryViewContainer": [
+        {
+          "id": "codexChatPins.pinnedChatsSecondary",
+          "name": "Pinned Chats",
+          "when": "!chatgpt.doesNotSupportSecondarySidebar"
+        }
+      ],
+      "codexViewContainer": [
+        {
+          "id": "codexChatPins.pinnedChatsActivity",
+          "name": "Pinned Chats",
+          "when": "chatgpt.doesNotSupportSecondarySidebar"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "codexChatPins.pinRecent",
+          "when": "view == chatgpt.sidebarSecondaryView || view == chatgpt.sidebarView",
+          "group": "navigation@90"
+        },
+        {
+          "command": "codexChatPins.unpinChat",
+          "when": "view == chatgpt.sidebarSecondaryView || view == chatgpt.sidebarView",
+          "group": "navigation@91"
+        },
+        {
+          "command": "codexChatPins.refreshPinned",
+          "when": "view == codexChatPins.pinnedChatsSecondary",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codexChatPins.refreshPinned",
+          "when": "view == codexChatPins.pinnedChatsActivity",
+          "group": "navigation@1"
+        }
+      ],
+      "webview/context": [
+        {
+          "command": "codexChatPins.pinRecent",
+          "when": "webviewId == chatgpt.sidebarSecondaryView || webviewId == chatgpt.sidebarView"
+        },
+        {
+          "command": "codexChatPins.unpinChat",
+          "when": "webviewId == chatgpt.sidebarSecondaryView || webviewId == chatgpt.sidebarView"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "codexChatPins.unpinPinned",
+          "when": "view == codexChatPins.pinnedChatsSecondary && viewItem == codexChatPins.pinnedChat",
+          "group": "inline@1"
+        },
+        {
+          "command": "codexChatPins.unpinPinned",
+          "when": "view == codexChatPins.pinnedChatsActivity && viewItem == codexChatPins.pinnedChat",
+          "group": "inline@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Codex Chat Pins",
+      "properties": {
+        "codexChatPins.codexPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "description": "Optional Codex CLI executable path or command. When empty, the extension checks PATH and the installed OpenAI Codex extension."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "node ../../../scripts/check-extension.mjs",
+    "check:syntax": "node ../../../scripts/check-extension.mjs --syntax",
+    "test": "node ../../../scripts/check-extension.mjs --test",
+    "test:integration": "node scripts/probe-app-server.js"
+  }
+}

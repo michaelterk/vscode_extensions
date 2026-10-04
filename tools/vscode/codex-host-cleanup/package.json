@@ -1,0 +1,70 @@
+{
+  "name": "codex-host-cleanup",
+  "displayName": "Codex Host Cleanup",
+  "description": "Selects and stops other VS Code hosts that hold Codex thread locks.",
+  "version": "0.1.4",
+  "publisher": "portfolio-mix-tools",
+  "license": "UNLICENSED",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/michaelterk/vscode_extensions.git",
+    "directory": "tools/vscode/codex-host-cleanup"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "codex",
+    "openai",
+    "stale session",
+    "thread lock",
+    "remote ssh"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "activationEvents": [
+    "onCommand:codexHostCleanup.clearStaleHosts"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codexHostCleanup.clearStaleHosts",
+        "title": "Stop Other Lock-Holding Hosts\u2026",
+        "category": "Codex",
+        "icon": "$(clear-all)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "codexHostCleanup.clearStaleHosts",
+          "when": "view == chatgpt.sidebarSecondaryView || view == chatgpt.sidebarView",
+          "group": "navigation@89"
+        }
+      ],
+      "webview/context": [
+        {
+          "command": "codexHostCleanup.clearStaleHosts",
+          "when": "webviewId == chatgpt.sidebarSecondaryView || webviewId == chatgpt.sidebarView",
+          "group": "navigation@89"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "check": "node ../../../scripts/check-extension.mjs",
+    "check:syntax": "node ../../../scripts/check-extension.mjs --syntax",
+    "test": "node ../../../scripts/check-extension.mjs --test"
+  }
+}

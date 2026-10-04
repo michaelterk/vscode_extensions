@@ -1,0 +1,23 @@
+{
+  "name": "vscode-extensions",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Standalone tools for VS Code; build or install selected VSIX packages.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/michaelterk/vscode_extensions.git"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test scripts/install.test.mjs",
+    "package": "node scripts/package.mjs",
+    "install:extension": "node scripts/install.mjs"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.0.0"
+  }
+}

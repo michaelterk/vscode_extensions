@@ -1,0 +1,122 @@
+{
+  "name": "codex-usage-status",
+  "displayName": "Codex Usage Status",
+  "description": "Shows ChatGPT Codex rate-limit usage and reset times in the VS Code status bar.",
+  "version": "0.1.1",
+  "publisher": "portfolio-mix-tools",
+  "license": "UNLICENSED",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/michaelterk/vscode_extensions.git",
+    "directory": "tools/vscode/codex-usage-status"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "codex",
+    "openai",
+    "usage",
+    "rate limit",
+    "status bar"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codexUsageStatus.refresh",
+        "title": "Refresh Usage Status",
+        "category": "Codex"
+      },
+      {
+        "command": "codexUsageStatus.showDetails",
+        "title": "Show Usage Details",
+        "category": "Codex"
+      },
+      {
+        "command": "codexUsageStatus.restart",
+        "title": "Restart Usage Status",
+        "category": "Codex"
+      }
+    ],
+    "configuration": {
+      "title": "Codex Usage Status",
+      "properties": {
+        "codexUsageStatus.codexPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "description": "Optional Codex CLI executable path or command. When empty, the extension checks PATH and the installed OpenAI Codex extension."
+        },
+        "codexUsageStatus.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 60,
+          "minimum": 30,
+          "maximum": 3600,
+          "scope": "machine-overridable",
+          "description": "Fallback polling interval. App Server notifications update the display between polls."
+        },
+        "codexUsageStatus.displayMode": {
+          "type": "string",
+          "enum": [
+            "remaining",
+            "used"
+          ],
+          "enumDescriptions": [
+            "Show the percentage remaining in each window.",
+            "Show the percentage used in each window."
+          ],
+          "default": "remaining",
+          "scope": "window"
+        },
+        "codexUsageStatus.statusBarAlignment": {
+          "type": "string",
+          "enum": [
+            "right",
+            "left"
+          ],
+          "default": "right",
+          "scope": "window",
+          "description": "Side of the VS Code status bar used by the extension."
+        },
+        "codexUsageStatus.warningThreshold": {
+          "type": "number",
+          "default": 80,
+          "minimum": 1,
+          "maximum": 100,
+          "scope": "window",
+          "description": "Usage percentage at which the status item uses a warning background."
+        },
+        "codexUsageStatus.criticalThreshold": {
+          "type": "number",
+          "default": 95,
+          "minimum": 1,
+          "maximum": 100,
+          "scope": "window",
+          "description": "Usage percentage at which the status item uses an error background."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "node ../../../scripts/check-extension.mjs",
+    "check:syntax": "node ../../../scripts/check-extension.mjs --syntax",
+    "test": "node ../../../scripts/check-extension.mjs --test",
+    "test:integration": "node scripts/probe-app-server.js"
+  }
+}
