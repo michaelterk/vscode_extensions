@@ -96,8 +96,8 @@ git pull --ff-only
 node scripts/install.mjs codex-usage-status --profile "Work"
 ```
 
-Update the timer's companion locally and the timer remotely using the same host
-placement as the initial install. New source versions need a manifest version
+Update the timer and companion on the same hosts where you installed them.
+New source versions need a manifest version
 bump and rebuilt VSIX committed to `vsix/` before this workflow can install them.
 Keep only the current package for each extension in that directory.
 
