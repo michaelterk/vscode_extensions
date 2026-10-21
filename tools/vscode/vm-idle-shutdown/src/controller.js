@@ -17,6 +17,7 @@ class ShutdownController {
     activityStore,
     humanActivity,
     shutdownCommand,
+    shutdownSetup,
     reconnectGuard,
     codexSetup,
     presenter,
@@ -29,6 +30,8 @@ class ShutdownController {
     this.activityStore = activityStore;
     this.humanActivity = humanActivity;
     this.shutdownCommand = shutdownCommand;
+    this.shutdownSetup = shutdownSetup;
+    this.setupStatus = null;
     this.codexSetup = codexSetup;
     this.presenter = presenter;
     this.output = output;
@@ -262,6 +265,7 @@ class ShutdownController {
     if (configuration.enabled) {
       await this.refreshCountdown({ create: true });
     }
+    this.setupStatus = await this.shutdownSetup.check(configuration.shutdownCommand);
     const timerRemainingMs = this.countdownRemainingMs();
     const safety = configuration.shutdownMode === "graceful"
       ? await this.collectSafety()
@@ -276,6 +280,10 @@ class ShutdownController {
     if (!configuration.enabled) {
       this.shutdownSequence.cancel("automatic shutdown was disabled");
       policy = { mode: "disabled", remainingMs: null };
+    } else if (!this.setupStatus.ready) {
+      this.shutdownSequence.cancel("shutdown permission is unavailable");
+      safety.blockers.unshift(this.setupStatus.message);
+      policy = { mode: "setup-required", remainingMs: null };
     } else if (timerRemainingMs > 0) {
       this.shutdownSequence.cancel("the fixed countdown is still running");
       policy = { mode: "scheduled", remainingMs: timerRemainingMs };
@@ -344,6 +352,9 @@ class ShutdownController {
     if (policy.mode === "disabled") {
       this.alarm.clearCountdown();
       this.presenter.showDisabled();
+    } else if (policy.mode === "setup-required") {
+      this.alarm.clearCountdown();
+      this.presenter.showSetupRequired(this.setupStatus.message);
     } else if (remainingMs > 0) {
       this.alarm.updateCountdown(`fixed:${this.countdownDeadline}`, remainingMs);
       this.presenter.showScheduled(

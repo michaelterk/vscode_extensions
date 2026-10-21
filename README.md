@@ -29,7 +29,7 @@ them on the host where Codex runs instead.
 
 For a local reminder timer on macOS or Windows, also install
 `vm-shutdown-client-0.1.3.vsix` (the compatibility dependency) and
-`vm-idle-shutdown-0.4.0.vsix`. Click **Timer off** or run **Timer: Start Reminder
+`vm-idle-shutdown-0.4.1.vsix`. Click **Timer off** or run **Timer: Start Reminder
 Timer**. It shows an alert at zero, never powers off the computer, and has no
 machine-runtime or GCE `LIMIT`. Its countdown is saved per workspace and starts
 off; shutdown settings do not enable it. The companion does not control local
@@ -38,7 +38,7 @@ windows or connections.
 For optional Linux VM shutdown:
 
 1. In local VS Code, install `vm-shutdown-client-0.1.3.vsix`.
-2. Connect to the Linux VM and install `vm-idle-shutdown-0.4.0.vsix` on that
+2. Connect to the Linux VM and install `vm-idle-shutdown-0.4.1.vsix` on that
    remote host. The companion stays local.
 3. Read the timer's [setup and safety behavior](tools/vscode/vm-idle-shutdown/README.md#set-up)
    before enabling it. Automatic shutdown starts **disabled**. Existing user

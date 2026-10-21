@@ -76,11 +76,13 @@ profiles, or other OS users.
    Existing installations must update the local companion to remove its old
    window-closing behavior.
 2. In VS Code, run `Extensions: Install from VSIX...` and select
-   `vsix/vm-idle-shutdown-0.4.0.vsix`. Install it on the remote VM when VS Code
+   `vsix/vm-idle-shutdown-0.4.1.vsix`. Install it on the remote VM when VS Code
    shows a local-versus-remote choice.
-3. Choose a countdown from 60 to 120 minutes and select `immediate` or
+3. Run **VM Idle Shutdown: Check Shutdown Setup** and complete the
+   [administrator permission setup](#shutdown-permission-setup) if needed.
+4. Choose a countdown from 60 to 120 minutes and select `immediate` or
    `graceful` shutdown mode in Settings.
-4. Run `VM Idle Shutdown: Enable Automatic Shutdown`.
+5. Run `VM Idle Shutdown: Enable Automatic Shutdown`.
 
 Installing the extension leaves automatic shutdown disabled. Enabling it starts
 the first fixed countdown. The status bar shows `mm:ss`; click it for timer actions.
@@ -100,6 +102,41 @@ does not persist prompts, responses, tool arguments, or transcript contents.
 Codex requires a reload because its App Server process is created at extension
 startup. Use `VM Idle Shutdown: Remove Codex Activity Guard` before removing this
 extension if you want to restore the prior Codex executable settings.
+
+## Shutdown permission setup
+
+On Linux, startup checks shutdown permission without executing shutdown.
+Missing permission shows **Setup required** and blocks shutdown, including
+when an existing setting enables the timer. Enabling the timer and setting up
+the Codex guard also require a passing check.
+
+Run **VM Idle Shutdown: Check Shutdown Setup** to verify permission and copy
+administrator instructions. For the default command, an administrator runs:
+
+```sh
+sudo visudo -f /etc/sudoers.d/vm-idle-shutdown
+```
+
+Add the exact rule for the VM user (replace the example username):
+
+```sudoers
+michaelterkowski ALL=(root) NOPASSWD: /usr/sbin/shutdown -h now
+```
+
+Validate with `sudo visudo -c`, then run **Check Shutdown Setup** again.
+The extension never edits sudoers or executes shutdown as a test.
+Sudo checks list permissions with cached credentials disabled and require an
+explicit passwordless rule for the exact command or ALL. Complex wildcard
+policies that cannot be verified require an exact rule. Custom commands without
+sudo are checked for executable access; they own their authorization and
+non-interactive behavior. Sudo commands must use `sudo -n` followed by an
+absolute executable path.
+
+After repairing setup, extend an expired timer before enabling it. Updates
+retain settings and deadlines; an enabled expired timer can shut down after
+permission is restored. Shutdown failures include stdout and stderr (last 8,192 characters), or an
+explicit explanation that no error output was provided. Launch failures and
+signals identify the actual reason.
 
 ## Configure the timer
 
@@ -129,25 +166,7 @@ host or window reloads during the current VM boot. Reboot clears it.
 
 Changing `shutdownMode` also leaves the active deadline unchanged.
 
-For the default command, grant only the exact power-off operation needed by the
-VM user. Use the actual executable path from the VM in both sudoers and the
-setting, replacing `your-vm-user` with the VM account, for example:
-
-```text
-your-vm-user ALL=(root) NOPASSWD: /usr/sbin/shutdown -h now
-```
-
-```json
-{
-  "vmIdleShutdown.shutdownCommand": [
-    "/usr/bin/sudo",
-    "-n",
-    "/usr/sbin/shutdown",
-    "-h",
-    "now"
-  ]
-}
-```
+For the default command, follow [Shutdown permission setup](#shutdown-permission-setup).
 
 The extension executes this array directly without a shell.
 

@@ -16,6 +16,7 @@ function activate(context) {
   const { HumanActivityMonitor } = require("./human-activity");
   const { ReconnectGuard } = require("./reconnect-guard");
   const { ShutdownCommand } = require("./shutdown-command");
+  const { ShutdownSetup } = require("./shutdown-setup");
   const { StatusBarPresenter } = require("./status-bar");
 
   const output = vscode.window.createOutputChannel("VM Idle Shutdown");
@@ -35,6 +36,7 @@ function activate(context) {
     activityStore,
     humanActivity,
     shutdownCommand: new ShutdownCommand(),
+    shutdownSetup: new ShutdownSetup(),
     reconnectGuard,
     codexSetup,
     presenter,
@@ -62,6 +64,10 @@ function activate(context) {
     vscode.commands.registerCommand(
       "vmIdleShutdown.showTimerMenu",
       runCommand("Shutdown timer menu", () => commandController.showTimerMenu()),
+    ),
+    vscode.commands.registerCommand(
+      "vmIdleShutdown.checkShutdownSetup",
+      runCommand("Shutdown setup check", () => commandController.checkShutdownSetup()),
     ),
     vscode.commands.registerCommand(
       "vmIdleShutdown.showStatus",
@@ -114,7 +120,9 @@ function activate(context) {
   }).catch(error => {
     output.appendLine(`GCE runtime limit unavailable: ${error.message}`);
   });
-  void controller.start().catch(async (error) => {
+  void controller.start().then(async () => {
+    if (controller.setupStatus && !controller.setupStatus.ready) await commandController.checkShutdownSetup();
+  }).catch(async (error) => {
     const message = error instanceof Error ? error.message : String(error);
     output.appendLine(`Startup failed: ${message}`);
     presenter.showError(message);

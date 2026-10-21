@@ -2,7 +2,7 @@
   "name": "vm-idle-shutdown",
   "displayName": "VM Shutdown Timer",
   "description": "Countdown reminders on macOS and Windows, and fixed or guarded VM shutdown on Linux.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "publisher": "portfolio-mix-tools",
   "license": "UNLICENSED",
   "private": true,
@@ -86,6 +86,11 @@
         "command": "vmIdleShutdown.showReminderStatus",
         "title": "Show Reminder Timer",
         "category": "Timer"
+      },
+      {
+        "command": "vmIdleShutdown.checkShutdownSetup",
+        "title": "Check Shutdown Setup",
+        "category": "VM Idle Shutdown"
       }
     ],
     "configuration": {
@@ -190,6 +195,10 @@
         {
           "command": "vmIdleShutdown.showReminderStatus",
           "when": "vmIdleShutdown.reminderOnly"
+        },
+        {
+          "command": "vmIdleShutdown.checkShutdownSetup",
+          "when": "!vmIdleShutdown.reminderOnly"
         }
       ]
     }

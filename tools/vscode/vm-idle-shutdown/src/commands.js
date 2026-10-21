@@ -11,6 +11,8 @@ class ShutdownCommands {
 
   async runSafetyCheck() {
     const safety = await this.controller.collectSafety();
+    const setup = await this.controller.shutdownSetup.check(this.controller.configuration().shutdownCommand);
+    if (!setup.ready) safety.blockers.unshift(setup.message);
     if (safety.blockers.length) {
       await this.vscode.window.showWarningMessage(
         `Shutdown is blocked: ${safety.blockers.join(" ")}`,
@@ -45,6 +47,8 @@ class ShutdownCommands {
     const items = [];
     if (latest.policy.mode === "disabled") {
       items.push({ label: "$(circle-slash) Automatic shutdown disabled" });
+    } else if (latest.policy.mode === "setup-required") {
+      items.push({ label: "$(warning) Shutdown setup required", detail: this.controller.setupStatus.message });
     } else if (latest.timerRemainingMs > 0) {
       items.push({
         label: `$(clock) VM off in ${formatCountdown(latest.timerRemainingMs)}`,
@@ -71,7 +75,13 @@ class ShutdownCommands {
     });
   }
 
+  async checkShutdownSetup() {
+    return this.controller.shutdownSetup.show(this.vscode, this.controller.output,
+      this.controller.configuration().shutdownCommand);
+  }
+
   async enable() {
+    if (!await this.checkShutdownSetup()) return;
     if (this.controller.configuration().shutdownMode === "immediate") {
       await this.updateEnabled(true);
       return;
@@ -111,6 +121,7 @@ class ShutdownCommands {
   }
 
   async setupCodexGuard() {
+    if (!await this.checkShutdownSetup()) return;
     await this.codexSetup.setup();
     const configuration = this.vscode.workspace.getConfiguration("vmIdleShutdown");
     await configuration.update(

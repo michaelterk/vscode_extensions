@@ -23,6 +23,8 @@ function fixture({ guardReady, shutdownMode = "graceful" }) {
     },
   };
   const controller = {
+    output: { appendLine() {}, show() {} },
+    shutdownSetup: { show: async () => true, check: async () => ({ ready: true }) },
     collectSafety: async () => ({ codexGuardReady: guardReady }),
     configuration: () => ({ shutdownMode }),
     configurationChanged() {},
@@ -99,6 +101,15 @@ for (const action of [60, 30, 15, "shutdown", undefined]) {
     commands.controller.resetCountdown = async duration => calls.push(duration);
     await commands.showTimerMenu();
     assert.deepEqual(calls, typeof action === "number" ? [["extend", action * 60_000]] : action === "shutdown" ? [60_000] : []);
+    assert.deepEqual(updates, []);
+  });
+}
+
+for (const method of ["enable", "setupCodexGuard"]) {
+  test(`${method} cannot enable shutdown before permission setup passes`, async () => {
+    const { commands, updates } = fixture({ guardReady: true, shutdownMode: "immediate" });
+    commands.controller.shutdownSetup.show = async () => false;
+    await commands[method]();
     assert.deepEqual(updates, []);
   });
 }

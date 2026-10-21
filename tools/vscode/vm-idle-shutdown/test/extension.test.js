@@ -33,6 +33,7 @@ test("extension wires lifecycle, commands, configuration, and controlled command
   }
   class Commands {
     showTimerMenu() { calls.push("timer-menu"); }
+    checkShutdownSetup() { calls.push("setup-check"); }
     showStatus() { throw new Error("status unavailable"); }
     runSafetyCheck() { calls.push("safety-check"); }
     setupCodexGuard() { calls.push("setup"); }
@@ -112,7 +113,7 @@ test("extension wires lifecycle, commands, configuration, and controlled command
 
   await registered.get("vmIdleShutdown.showTimerMenu")();
   assert(calls.includes("timer-menu"));
-  assert.equal(registered.size, 8);
+  assert.equal(registered.size, 9);
   assert(calls.some(call => Array.isArray(call) && call[0] === "setContext"
     && call[1] === "vmIdleShutdown.reminderOnly" && call[2] === false));
   assert.equal(extensionContext.subscriptions.includes(controller), true);

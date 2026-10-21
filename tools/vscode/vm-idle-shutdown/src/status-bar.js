@@ -83,6 +83,12 @@ class StatusBarPresenter {
     );
   }
 
+  showSetupRequired(message) {
+    this.setState("$(warning) VM shutdown: Setup required",
+      `${message}\nRun VM Idle Shutdown: Check Shutdown Setup for administrator instructions.`,
+      new this.vscode.ThemeColor("statusBarItem.warningBackground"));
+  }
+
   showError(message) {
     this.setState(
       "$(error) VM shutdown error",

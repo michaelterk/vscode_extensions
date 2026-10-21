@@ -76,6 +76,7 @@ function fixture({ blockers = [], inspectError = null, shutdownMode = "immediate
     vscode,
     activityStore,
     humanActivity,
+    shutdownSetup: { check: async () => ({ ready: true }) },
     shutdownCommand: { run: async () => { shutdownRuns += 1; } },
     codexSetup,
     presenter,
@@ -251,5 +252,18 @@ for (const shutdownMode of ["immediate", "graceful"]) {
     assert.equal(shutdownRuns(), 0);
     assert(calls.some(call => Array.isArray(call) && call[0] === "cancel"));
     assert(calls.some(call => Array.isArray(call) && call[0] === "show-scheduled" && call[1] === 60_000));
+  });
+}
+
+for (const shutdownMode of ["immediate", "graceful"]) {
+  test(`missing permission blocks an enabled expired ${shutdownMode} timer`, async t => {
+    const { controller, calls, shutdownRuns } = fixture({ shutdownMode, deadline: 1000 });
+    t.after(() => controller.dispose());
+    controller.shutdownSetup.check = async () => ({ ready: false, message: "sudo: a password is required" });
+    controller.presenter.showSetupRequired = message => calls.push(["setup-required", message]);
+    assert.equal((await controller.check()).policy.mode, "setup-required");
+    assert.equal(shutdownRuns(), 0);
+    assert(calls.some(call => Array.isArray(call) && call[0] === "setup-required"));
+    assert.equal(controller.shutdownSequence.inProgress, false);
   });
 }

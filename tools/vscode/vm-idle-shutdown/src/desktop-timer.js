@@ -130,6 +130,7 @@ function activateDesktopTimer(context, vscode) {
     disable: () => timer.stop(),
     resetCountdown: () => timer.startCountdown(),
     runSafetyCheck: reminderInfo,
+    checkShutdownSetup: reminderInfo,
     setupCodexGuard: reminderInfo,
     restoreCodexConfiguration: reminderInfo,
   };
