@@ -2,7 +2,7 @@
   "name": "codex-host-cleanup",
   "displayName": "Codex Host Cleanup",
   "description": "Selects and stops other VS Code hosts that hold Codex thread locks.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "portfolio-mix-tools",
   "license": "UNLICENSED",
   "private": true,

@@ -33,15 +33,19 @@ function fixture({
   lockStatus = "acquired",
   leaseHeld = true,
   releaseStatus = "released",
+  showStatus = () => {},
 } = {}) {
   const events = [];
   let scan = 0;
   const vscode = {
     window: {
-      showInformationMessage: async message => { events.push(["info", message]); },
+      showInformationMessage: async message => {
+        events.push(["info", message]);
+        return showStatus();
+      },
       showWarningMessage: async (message, ...args) => {
         events.push(["warning", message, ...args]);
-        return confirmation;
+        return args[0]?.modal ? confirmation : showStatus();
       },
       showQuickPick: async (items, options) => {
         events.push(["pick", items, options]);
@@ -108,15 +112,43 @@ test("reports a clean host and always releases the cleanup lease", async () => {
   const { cleaner, events } = fixture();
   assert.deepEqual(await cleaner.clearStaleHosts(), { status: "clean" });
   assert.match(events.find(([kind]) => kind === "info")[1], /No other Codex hosts/);
-  assert.equal(events.at(-1)[0], "release");
   assert.equal(plural(1, "host"), "1 host");
   assert.equal(plural(2, "host"), "2 hosts");
 });
 
-test("does not overlap a cleanup already running in another host", async () => {
+for (const status of ["clean", "cleared", "incomplete"]) {
+  test(`releases the lease while the ${status} notification remains open`, async () => {
+    const shown = Promise.withResolvers();
+    const dismissed = Promise.withResolvers();
+    const { cleaner, events } = fixture({
+      scans: status === "clean" ? [[]] : [[host(20)]],
+      pickedPids: [20],
+      confirmation: "Stop 1 Host",
+      waitResult: status === "cleared",
+      showStatus() {
+        shown.resolve();
+        return dismissed.promise;
+      },
+    });
+    const command = cleaner.clearStaleHosts();
+    await shown.promise;
+    try {
+      const expected = status === "clean" ? ["acquire", "release", "info"] : [
+        "acquire", "pick", "warning", "prepare", "signal", "wait", "output", "release",
+        status === "cleared" ? "info" : "warning",
+      ];
+      assert.deepEqual(events.map(([kind]) => kind), expected);
+    } finally {
+      dismissed.resolve();
+    }
+    assert.equal((await command).status, status);
+  });
+}
+
+test("reports a held per-user cleanup lease", async () => {
   const { cleaner, events } = fixture({ lockStatus: "busy" });
   assert.deepEqual(await cleaner.clearStaleHosts(), { status: "busy" });
-  assert(events.some(([kind, message]) => kind === "info" && /already open/.test(message)));
+  assert(events.some(([kind, message]) => kind === "info" && /lease is already held for this user on this host/.test(message)));
   assert.equal(events.some(([kind]) => kind === "pick"), false);
 });
 

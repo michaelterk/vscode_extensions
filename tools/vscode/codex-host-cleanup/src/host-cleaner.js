@@ -72,7 +72,7 @@ class CodexHostCleaner {
 
     const lease = await this.cleanupLock.acquire();
     if (lease.status === "busy") {
-      await this.vscode.window.showInformationMessage("A Codex host cleanup is already open in another VS Code window.");
+      await this.vscode.window.showInformationMessage("The Codex cleanup safety lease is already held for this user on this host.");
       return { status: "busy" };
     }
     if (lease.status === "error") {
@@ -81,8 +81,9 @@ class CodexHostCleaner {
       return { status: "error", reason: lease.reason };
     }
 
+    let result;
     try {
-      return await this.#clearWithLease(lease);
+      result = await this.#clearWithLease(lease);
     } finally {
       const released = await lease.release();
       if (released?.status === "error") {
@@ -90,14 +91,25 @@ class CodexHostCleaner {
         await this.vscode.window.showWarningMessage("Codex cleanup finished, but its safety lease could not be released. See Codex Host Cleanup output.");
       }
     }
+
+    // VS Code keeps nonmodal message promises pending until the user dismisses them.
+    if (result.status === "clean") {
+      await this.vscode.window.showInformationMessage("No other Codex hosts are holding thread writer locks.");
+    } else if (result.status === "incomplete") {
+      await this.vscode.window.showWarningMessage(
+        `Codex cleanup was incomplete: ${plural(result.failures, "selected host")} could not be verified as stopped. See Codex Host Cleanup output.`,
+      );
+    } else if (result.status === "cleared") {
+      await this.vscode.window.showInformationMessage(
+        `Stopped ${plural(result.stopped, "selected Codex host")} and verified ${plural(result.releasedLocks, "writer lock")} released.`,
+      );
+    }
+    return result;
   }
 
   async #clearWithLease(lease) {
     const hosts = await this.inspector.findCandidateHosts();
-    if (!hosts.length) {
-      await this.vscode.window.showInformationMessage("No other Codex hosts are holding thread writer locks.");
-      return { status: "clean" };
-    }
+    if (!hosts.length) return { status: "clean" };
 
     const picked = await this.vscode.window.showQuickPick(hosts.map(hostItem), {
       canPickMany: true,
@@ -151,9 +163,6 @@ class CodexHostCleaner {
       `${new Date().toISOString()} cleanup: selected=${selectedHosts.length} stopped=${released.length} locks=${releasedLocks} failures=${failures.length}${reasons}`,
     );
     if (failures.length) {
-      await this.vscode.window.showWarningMessage(
-        `Codex cleanup was incomplete: ${plural(failures.length, "selected host")} could not be verified as stopped. See Codex Host Cleanup output.`,
-      );
       return {
         status: "incomplete",
         selected: selectedHosts.length,
@@ -163,9 +172,6 @@ class CodexHostCleaner {
       };
     }
 
-    await this.vscode.window.showInformationMessage(
-      `Stopped ${plural(released.length, "selected Codex host")} and verified ${plural(releasedLocks, "writer lock")} released.`,
-    );
     return { status: "cleared", stopped: released.length, releasedLocks };
   }
 }
